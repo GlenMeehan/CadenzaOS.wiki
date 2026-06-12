@@ -1,10 +1,9 @@
 # Tasks, Sleep, and Scheduler Configuration
 Relevant source files
-- [src/kernel/config.zig](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/config.zig)
-- [src/kernel/scheduler.zig](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/scheduler.zig)
-- [src/kernel/task.zig](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig)
+- [src/kernel/config.zig](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig)
+- [src/kernel/task.zig](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig)
 
-This page details the implementation of multitasking in CadenzaOS, focusing on the cooperative task definitions in `task.zig`, the tick-based `sleep` mechanism, and the global scheduler configuration parameters defined in `config.zig`.
+This page details the implementation of multitasking in CadenzaOS, focusing on the cooperative task definitions in `task.zig`, the `sleep` mechanism, and the global scheduler configuration parameters defined in `config.zig`.
 
 ## Scheduler Configuration
 
@@ -12,66 +11,49 @@ The scheduler's behavior is governed by constants in `src/kernel/config.zig`. Th
 
 | Parameter | Value | Description |
 | --- | --- | --- |
-| `timeslice_ticks` | 10 | The number of PIT ticks a task executes before a forced context switch [src/kernel/config.zig144](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/config.zig#L144-L144) |
-| `max_tasks` | 8 | The maximum number of concurrent task slots in the `Scheduler.tasks` array [src/kernel/config.zig147](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/config.zig#L147-L147) |
-| `default_stack_size` | 4096 | The size in bytes allocated for new dynamic task stacks [src/kernel/config.zig152](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/config.zig#L152-L152) |
-| `USE_SCHEDULER_SHELL` | `true` | Flag determining if the shell executes as a managed task [src/kernel/config.zig173](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/config.zig#L173-L173) |
-| `frequency_hz` | 100 | The PIT frequency, resulting in a 10ms base tick interval [src/kernel/config.zig165](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/config.zig#L165-L165) |
+| `timeslice_ticks` | 10 | The number of PIT ticks a task executes before a forced context switch [src/kernel/config.zig144](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L144-L144) |
+| `max_tasks` | 8 | The maximum number of concurrent task slots in the scheduler [src/kernel/config.zig147](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L147-L147) |
+| `default_stack_size` | 4096 | The size in bytes allocated for new dynamic task stacks [src/kernel/config.zig152](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L152-L152) |
+| `USE_SCHEDULER_SHELL` | `true` | Flag determining if the shell executes as a managed task [src/kernel/config.zig173](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L173-L173) |
+| `frequency_hz` | 100 | The PIT frequency, resulting in a 10ms base tick interval [src/kernel/config.zig165](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L165-L165) |
 
-**Sources:**[src/kernel/config.zig128-173](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/config.zig#L128-L173)
+**Sources:**[src/kernel/config.zig128-173](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L128-L173)
 
 ## Task Implementation and Demo Tasks
 
-Tasks in CadenzaOS are defined as functions with the `callconv(.c)` calling convention [src/kernel/task.zig7](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L7-L7) The kernel provides two primary demo tasks, `taskA_main` and `taskB_main`, which provide visual feedback of the scheduler's operation via the VGA text buffer.
+Tasks in CadenzaOS are defined as functions with the `callconv(.c)` calling convention [src/kernel/task.zig7](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L7-L7) The kernel provides two primary demo tasks, `taskA_main` and `taskB_main`, which provide visual feedback of the scheduler's operation via the VGA text buffer.
 
 ### Visual Feedback Mechanism
 
-Both demo tasks use the `draw_counter` function to render a hexadecimal representation of their internal `run_count` to specific positions on the screen [src/kernel/task.zig45-54](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L45-L54)
+Both demo tasks use the `draw_counter` function to render a hexadecimal representation of their internal `run_count` to specific positions on the screen [src/kernel/task.zig45-54](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L45-L54)
 
-- **Task A:** Displays at position 1900 and flashes 'A' at position 1919 [src/kernel/task.zig14-17](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L14-L17)
-- **Task B:** Displays at position 1980 and flashes 'B' at position 1999 [src/kernel/task.zig34-37](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L34-L37)
+- **Task A:** Displays at position 1900 and flashes 'A' at position 1919 [src/kernel/task.zig14-17](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L14-L17)
+- **Task B:** Displays at position 1980 and flashes 'B' at position 1999 [src/kernel/task.zig34-37](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L34-L37)
 
 ### Task Flow Control
 
-Tasks must explicitly enable interrupts using `asm volatile ("sti")` upon entry to ensure the PIT can trigger and allow for preemption/yielding [src/kernel/task.zig8](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L8-L8) While the scheduler supports preemption, tasks frequently call `scheduler.manager.yield()` or `sleep(ms)` to cooperatively relinquish control [src/kernel/task.zig23](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L23-L23)
+Tasks must explicitly enable interrupts using `asm volatile ("sti")` upon entry to ensure the PIT can trigger and allow for preemption/yielding [src/kernel/task.zig8](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L8-L8) While the scheduler supports yielding, tasks frequently call `sleep(ms)` to introduce timed delays [src/kernel/task.zig18](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L18-L18)
 
-**Sources:**[src/kernel/task.zig1-54](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L1-L54)
+**Sources:**[src/kernel/task.zig1-54](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L1-L54)
 
-## Sleep and Wake Mechanism
+## Sleep Mechanism
 
-The `sleep(ms)` function provides a non-blocking way for a task to suspend execution for a specific duration. Unlike a busy-wait loop, this mechanism allows other tasks to utilize the CPU.
+The `sleep(ms)` function provides a calibrated delay loop for tasks. In the current implementation, it uses a software-based delay rather than a scheduler-managed suspension.
 
 ### Implementation Logic
 
-1. **Tick Calculation:** The requested milliseconds are converted to system ticks based on `config.timer.frequency_hz`[src/kernel/task.zig59-60](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L59-L60)
-2. **State Suspension:** The task's `wake_tick` is set to `current_ticks + ticks_to_wait`, and its `state` is changed to `.Suspended`[src/kernel/task.zig64-65](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L64-L65)
-3. **Yield Loop:** The task enters a loop, calling `yield()` repeatedly. Because its state is `.Suspended`, the `pickNextTask` logic in the scheduler will skip it [src/kernel/task.zig69-72](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L69-L72)
-4. **Wake Up:** During every scheduler tick, `pickNextTask` checks if any `.Suspended` task has reached its `wake_tick`. If so, it transitions back to `.Ready`[src/kernel/scheduler.zig170-176](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/scheduler.zig#L170-L176)
+The current implementation of `sleep` in `task.zig` uses a calibrated busy-wait loop [src/kernel/task.zig58-66](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L58-L66)
 
-### Sleep Data Flow
+1. **Target Calculation:** The requested milliseconds are multiplied by a calibration constant (10,000) to determine the loop iterations [src/kernel/task.zig62](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L62-L62)
+2. **NOP Loop:** The function executes `asm volatile ("nop")` in a loop until the target iteration count is reached [src/kernel/task.zig63-65](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L63-L65)
 
-The following diagram illustrates the interaction between the task, the sleep function, and the scheduler's state management.
+### Task Execution Flow
 
-**Task Sleep and Wake Cycle**
+The following diagram illustrates the interaction between the demo tasks and the sleep function within the scheduler's context.
 
-```mermaid
-sequenceDiagram
-    participant T as "Task (taskA_main)"
-    participant SL as "task.sleep(ms)"
-    participant S as "scheduler.manager"
-    participant P as "PIT / IRQ0"
-    T->>SL: call sleep(500)
-    SL->>S: Set task.state = .Suspended
-    SL->>S: Set task.wake_tick = now + 50
-    SL->>S: yield()
-    S-->>SL: (Other tasks run)
-    P->>S: increment ticks
-    S->>S: pickNextTask() finds ticks >= wake_tick
-    S->>S: Set task.state = .Ready
-    SL->>T: return from sleep
-```
+**Task Sleep and Yield Cycle**
 
-**Sources:**[src/kernel/task.zig58-77](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L58-L77)[src/kernel/scheduler.zig168-176](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/scheduler.zig#L168-L176)
+**Sources:**[src/kernel/task.zig7-25](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L7-L25)[src/kernel/task.zig58-66](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L58-L66)
 
 ## Code Entity Map
 
@@ -79,19 +61,17 @@ This diagram maps the high-level multitasking concepts to the specific structs a
 
 **Multitasking Entity Mapping**
 
-[Flowchart Diagram]
+**Sources:**[src/kernel/config.zig132-166](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L132-L166)[src/kernel/task.zig1-66](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L1-L66)[src/kernel/scheduler.zig1-10](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/scheduler.zig#L1-L10)
 
-**Sources:**[src/kernel/config.zig132-153](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/config.zig#L132-L153)[src/kernel/task.zig7-58](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L7-L58)[src/kernel/scheduler.zig5-40](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/scheduler.zig#L5-L40)
+## Task State and Configuration Summary
 
-## Task State Transitions
+The scheduler manages tasks based on the configuration defined in `config.zig`.
 
-Tasks move through various states within the `TaskState` enum during their lifecycle.
-
-| State | Definition | Trigger |
+| Concept | Code Entity | Purpose |
 | --- | --- | --- |
-| `Ready` | Eligible for execution. | Initialized via `registerStaticTask` or `wake_tick` reached [src/kernel/scheduler.zig93](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/scheduler.zig#L93-L93) |
-| `Running` | Currently holding the CPU. | Selected by `pickNextTask`[src/kernel/scheduler.zig61](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/scheduler.zig#L61-L61) |
-| `Suspended` | Waiting for a timer event. | Triggered by `sleep(ms)`[src/kernel/task.zig65](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L65-L65) |
-| `Dead` | Task has completed execution. | Not currently used in demo tasks, but available for cleanup [src/kernel/scheduler.zig9](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/scheduler.zig#L9-L9) |
+| **Task Limit** | `config.scheduler.max_tasks` | Defines the static array size for task management [src/kernel/config.zig147](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L147-L147) |
+| **Stack Size** | `config.scheduler.default_stack_size` | Memory allocated for each task's execution context [src/kernel/config.zig152](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L152-L152) |
+| **Timer** | `config.timer.frequency_hz` | Determines the resolution of the system clock [src/kernel/config.zig165](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L165-L165) |
+| **Shell Mode** | `config.USE_SCHEDULER_SHELL` | Toggles between direct shell execution and task-based shell execution [src/kernel/config.zig173](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L173-L173) |
 
-**Sources:**[src/kernel/scheduler.zig5-10](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/scheduler.zig#L5-L10)[src/kernel/task.zig65-76](https://github.com/GlenMeehan/CadenzaOS/blob/8d58679f/src/kernel/task.zig#L65-L76)
+**Sources:**[src/kernel/config.zig132-173](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L132-L173)[src/kernel/task.zig7-43](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L7-L43)
