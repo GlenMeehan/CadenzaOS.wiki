@@ -13,6 +13,10 @@ The following diagram illustrates the relationship between the user-facing shell
 
 **Shell Subsystem Architecture**
 
+```
+
+```
+
 Sources: [src/kernel/shell.zig174-200](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/shell.zig#L174-L200)[src/kernel/terminal.zig94-133](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/terminal.zig#L94-L133)[src/kernel/conductor.zig1-20](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/conductor.zig#L1-L20)
 
 ---
@@ -84,5 +88,30 @@ This table bridges the high-level UI concepts to their specific implementations 
 | **Confirmation UI** | `confirm()` | [src/kernel/ui/prompt.zig10](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/ui/prompt.zig#L10-L10) |
 
 **Code-to-System Mapping**
+
+```mermaid
+flowchart LR
+    subgraph subGraph2 ["State (terminal.zig)"]
+        HIST["history#91;#93;"]
+        LBUF["line_buffer"]
+        MODE["inCanvasMode()"]
+    end
+    subgraph subGraph1 ["Display (vga.zig)"]
+        BUFF["0xB8000 (Memory)"]
+        CSR["Ports 0x3D4/0x3D5"]
+    end
+    subgraph subGraph0 ["Logic (shell.zig)"]
+        RUN["run()"]
+        EXEC["execute()"]
+        PARSE["parseArgs()"]
+    end
+    RUN --> PARSE
+    PARSE --> EXEC
+    EXEC --> BUFF
+    LBUF --> MODE
+    MODE --> BUFF
+    LBUF --> CSR
+    EXEC --> HIST
+```
 
 Sources: [src/kernel/shell.zig134-164](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/shell.zig#L134-L164)[src/kernel/vga.zig12-25](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/vga.zig#L12-L25)[src/kernel/terminal.zig33-55](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/terminal.zig#L33-L55)[src/kernel/terminal.zig78-84](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/terminal.zig#L78-L84)

@@ -12,6 +12,10 @@ The multitasking framework is built around a global `Scheduler` instance that ma
 
 Task Scheduler System Structure
 
+```
+
+```
+
 Sources: [src/kernel/scheduler.zig7-21](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/scheduler.zig#L7-L21)[src/kernel/scheduler.zig25-38](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/scheduler.zig#L25-L38)[src/kernel/scheduler.zig40-46](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/scheduler.zig#L40-L46)[src/kernel/scheduler.zig48-54](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/scheduler.zig#L48-L54)
 
 ### Core Components
@@ -31,6 +35,21 @@ The scheduler relies on several key structures and configurations to maintain sy
 The scheduler operates on a cooperative basis, where tasks are expected to call `yield()` to relinquish control. However, the system is designed to integrate with the PIT (Programmable Interval Timer) via `irq0_stub`, which triggers the `preempt_handler` to facilitate time-slicing.
 
 Task Execution Flow
+
+```mermaid
+sequenceDiagram
+    participant T1 as Task A
+    participant S as Scheduler (Zig)
+    participant AS as switch_tasks (ASM)
+    participant T2 as Task B
+    T1->>S: yield()
+    S->>S: pickNextTask()
+    S->>AS: switch_tasks(&old_sp, new_sp)
+    Note over AS: Push R15-RAX, RIP
+    Note over AS: Update RSP
+    Note over AS: Pop R15-RAX, RIP
+    AS->>T2: Return to RIP
+```
 
 Sources: [src/kernel/scheduler.zig210-235](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/scheduler.zig#L210-L235)[src/kernel/interrupts/irq_stubs.asm86-132](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/interrupts/irq_stubs.asm#L86-L132)[src/kernel/task.zig23](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/task.zig#L23-L23)
 

@@ -19,6 +19,31 @@ The following diagram bridges the high-level filesystem concepts to the specific
 
 **Diagram: CodaFS Code Entity Mapping**
 
+```mermaid
+flowchart LR
+    EXT["Extent"]
+    subgraph subGraph2 ["Physical Layer"]
+        BD["BlockDevice (block_device.zig)"]
+        ATA["AtaBlockDevice (ata_block_device.zig)"]
+    end
+    subgraph subGraph1 ["On-Disk Structures"]
+        SB["Superblock"]
+        FM["FileMeta"]
+        DE["DirEntry"]
+    end
+    subgraph subGraph0 ["Logic Layer"]
+        FS["CodaFs (coda_fs.zig)"]
+        SM["SpaceManager (coda_sm.zig)"]
+    end
+    FS --> SB
+    FS --> SM
+    SM --> EXT
+    DE --> FM
+    FM --> EXT
+    FS --> BD
+    BD --> ATA
+```
+
 **Sources:**[src/kernel/fs/coda_fs.zig110-117](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/coda_fs.zig#L110-L117)[src/kernel/fs/coda_sm.zig62-64](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/coda_sm.zig#L62-L64)[src/kernel/fs/coda_file.zig38-43](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/coda_file.zig#L38-L43)[src/kernel/fs/coda_file.zig53-57](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/coda_file.zig#L53-L57)
 
 ---
@@ -68,5 +93,22 @@ For details, see [Block Device Layer: ATA Driver and RAM Disk](/GlenMeehan/Caden
 The following diagram illustrates how a high-level file request flows through the CodaFS layers to the physical hardware.
 
 **Diagram: CodaFS I/O Flow**
+
+```mermaid
+sequenceDiagram
+    participant Shell as "Shell/Composer"
+    participant FS as "CodaFs::findFile"
+    participant SM as "SpaceManager"
+    participant BD as "BlockDevice Interface"
+    participant HW as "ATA Driver / RAM Disk"
+    Shell->>FS: resolvePath("/bin/sh")
+    FS->>BD: readBlocks(DirBlock)
+    BD->>HW: PIO_READ / MemCopy
+    HW-->>BD: Raw Bytes
+    BD-->>FS: DirEntry[]
+    FS->>FS: lookup("sh")
+    FS-->>Shell: FileMeta Extents
+    Note over Shell,HW: Telemetry captured via rdtsc during I/O
+```
 
 **Sources:**[src/kernel/fs/coda_fs.zig130-155](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/coda_fs.zig#L130-L155)[src/kernel/fs/coda_file.zig69-78](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/coda_file.zig#L69-L78)[src/kernel/fs/coda_sm.zig100-136](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/coda_sm.zig#L100-L136)
