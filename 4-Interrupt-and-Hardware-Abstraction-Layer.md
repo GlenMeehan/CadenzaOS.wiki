@@ -1,130 +1,82 @@
 # Interrupt and Hardware Abstraction Layer
 Relevant source files
-- [src/kernel/idt.zig](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig)
-- [src/kernel/interrupts/irq_stubs.asm](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/interrupts/irq_stubs.asm)
-- [src/kernel/irupts.zig](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig)
-- [src/kernel/scheduler.zig](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/scheduler.zig)
+- [src/kernel/E820Store.zig](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/E820Store.zig)
+- [src/kernel/bitmap.zig](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/bitmap.zig)
+- [src/kernel/idt.zig](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/idt.zig)
+- [src/kernel/interrupts/irq_stubs.asm](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/interrupts/irq_stubs.asm)
+- [src/kernel/irupts.zig](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig)
 
-The Interrupt and Hardware Abstraction Layer (HAL) in CadenzaOS provides the foundational infrastructure for managing CPU exceptions, hardware interrupts, and low-level I/O communication. It serves as the bridge between the high-level kernel logic (such as the scheduler and filesystem) and the x86_64 processor and its peripherals.
+The Interrupt and Hardware Abstraction Layer (HAL) in CadenzaOS provides the low-level foundation for interacting with x86_64 hardware. It manages the CPU's response to external events (IRQs) and internal faults (exceptions), while providing a clean interface for I/O port communication and memory address translation.
 
-### Core Components
+### Architectural Overview
 
-The HAL is divided into three primary functional areas:
+The HAL is structured as a series of layers that transition from raw assembly stubs to high-level Zig logic. The system uses a 256-entry Interrupt Descriptor Table (IDT) to route vectors to their respective handlers [src/kernel/idt.zig39-48](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/idt.zig#L39-L48)
 
-1. **Interrupt Infrastructure**: Management of the Interrupt Descriptor Table (IDT) and the Programmable Interrupt Controller (PIC).
-2. **Timing and Scheduling Sync**: The Programmable Interval Timer (PIT) provides the heartbeat for system uptime and task preemption.
-3. **Input Device Drivers**: Drivers for PS/2 peripherals (Keyboard and Mouse) that transform raw hardware signals into system events.
+Hardware interrupts are managed by either the legacy 8259A Programmable Interrupt Controller (PIC) or the Advanced Programmable Interrupt Controller (APIC). The choice is governed by the `use_apic` configuration toggle [src/kernel/irupts.zig80-84](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L80-L84)
 
-### System Interrupt Architecture
+#### Data Flow: Hardware to Kernel logic
 
-The interrupt flow begins with a hardware signal or CPU exception, which is routed through the IDT to assembly stubs. These stubs normalize the stack frame before calling into Zig-level handlers. A key feature of the CadenzaOS interrupt architecture is the **Preemptive Handoff Engine**, where `irq0_stub` captures the current execution context and passes it to the scheduler to allow task switching [src/kernel/interrupts/irq_stubs.asm86-132](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/interrupts/irq_stubs.asm#L86-L132)
+Title: Hardware Interrupt Flow
 
-#### Interrupt Entity Mapping
-
-The following diagram illustrates the relationship between hardware vectors, assembly stubs, and the Zig handlers.
-
-**Diagram: Interrupt Routing Flow**
-
-```mermaid
-flowchart LR
-    subgraph subGraph2 ["Zig Space (idt.zig / irupts.zig / scheduler.zig)"]
-        G["exceptionHandlerWrapper"]
-        H["irq0_handler"]
-        I["preempt_handler"]
-        J["keyboard.handleScancode"]
-    end
-    subgraph subGraph1 ["Assembly Space (irq_stubs.asm / arch_utils.s)"]
-        D["exception14_asm"]
-        E["irq0_stub"]
-        F["irq1_stub"]
-    end
-    subgraph subGraph0 ["Hardware/CPU Space"]
-        A["CPU Exception (e.g. Page Fault)"]
-        B["PIC IRQ0 (Timer)"]
-        C["PIC IRQ1 (Keyboard)"]
-    end
-    A --> D
-    B --> E
-    C --> F
-    D --> G
-    E --> H
-    E --> I
-    F --> J
 ```
 
-**Sources:**[src/kernel/idt.zig103-114](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L103-L114)[src/kernel/interrupts/irq_stubs.asm86-112](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/interrupts/irq_stubs.asm#L86-L112)[src/kernel/irupts.zig27-31](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L27-L31)[src/kernel/irupts.zig86-89](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L86-L89)
-
----
-
-### 4.1 IDT, PIC, and Exception Handling
-
-The IDT is the central dispatch table for all interrupts. In CadenzaOS, it is configured as a 256-entry table [src/kernel/idt.zig40-48](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L40-L48) The system uses the 8259A PIC to map hardware IRQs to vectors starting at `0x20` to avoid conflicts with CPU exceptions.
-
-- **IDT Setup**: Defines `IDTEntry` and `IDTR` structures for x86_64 Long Mode [src/kernel/idt.zig24-37](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L24-L37)
-- **Assembly Stubs**: Provides `PUSH_REGS` and `POP_REGS` macros to preserve the CPU state during transitions [src/kernel/interrupts/irq_stubs.asm46-80](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/interrupts/irq_stubs.asm#L46-L80)
-- **Exception Handling**: Captures faults like "General Protection Fault" or "Page Fault" and triggers a "Red Screen" panic via `exceptionHandler`[src/kernel/idt.zig128-146](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L128-L146)
-
-For implementation details on IDT entry construction and PIC initialization, see **[IDT, PIC, and Exception Handling](/GlenMeehan/CadenzaOS/4.1-idt-pic-and-exception-handling)**.
-
----
-
-### 4.2 IRQ Handlers and PIT Timer
-
-The Programmable Interval Timer (PIT) is configured to trigger IRQ0 at a specific frequency (typically 100Hz) [src/kernel/irupts.zig112-123](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L112-L123) This serves as the system heartbeat.
-
-- **Uptime Tracking**: The `irq0_handler` increments a global `ticks` counter and updates the VGA uptime display every 100 ticks [src/kernel/irupts.zig27-60](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L27-L60)
-- **Scheduler Synchronization**: The timer handler updates `scheduler.manager.ticks` and wakes up tasks whose `wake_tick` has expired [src/kernel/irupts.zig30-70](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L30-L70)
-- **Preemption**: If `yield_enabled` is true, the timer handler triggers a context switch via `scheduler.manager.yield()`[src/kernel/irupts.zig73-75](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L73-L75)
-- **Busy Waiting**: A `sleep(ticks)` function provides a low-level `hlt` loop for precise timing [src/kernel/irupts.zig169-174](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L169-L174)
-
-For details on the PIT configuration and the primary IRQ handlers, see **[IRQ Handlers and PIT Timer](/GlenMeehan/CadenzaOS/4.2-irq-handlers-and-pit-timer)**.
-
----
-
-### 4.3 Input Drivers: Keyboard and Mouse
-
-CadenzaOS interacts with the 8042 PS/2 Controller to manage user input. These drivers handle the low-level port I/O required to initialize devices and process their data streams.
-
-- **Keyboard Driver**: Processes Set 1 scancodes from port `0x60`[src/kernel/irupts.zig88-89](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L88-L89) It manages modifier states and translates scancodes into ASCII characters.
-- **Mouse Driver**: The `irq12_handler` assembles 3-byte packets from the PS/2 auxiliary port to calculate relative movement (`dx`, `dy`) and provides debug output to the VGA buffer [src/kernel/irupts.zig126-165](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L126-L165)
-
-**Diagram: Hardware I/O Abstraction**
-
-```mermaid
-flowchart LR
-    subgraph Subsystems
-        KB_LOGIC["keyboard.handleScancode"]
-        MS_PKT["mouse_packet #91;3#93;u8"]
-    end
-    subgraph subGraph1 ["HAL Logic (irupts.zig)"]
-        KBD["irq1_handler"]
-        MS["irq12_handler"]
-    end
-    subgraph subGraph0 ["Hardware Ports"]
-        P60["Port 0x60 (Data)"]
-        P64["Port 0x64 (Status/Cmd)"]
-    end
-    P60 --> KBD
-    P60 --> MS
-    KBD --> KB_LOGIC
-    MS --> MS_PKT
 ```
 
-**Sources:**[src/kernel/irupts.zig86-89](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L86-L89)[src/kernel/irupts.zig106-108](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L106-L108)[src/kernel/irupts.zig132-137](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L132-L137)
-
-For details on scancode translation and PS/2 packet assembly, see **[Input Drivers: Keyboard and Mouse](/GlenMeehan/CadenzaOS/4.3-input-drivers:-keyboard-and-mouse)**.
+Sources: [src/kernel/idt.zig83-93](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/idt.zig#L83-L93)[src/kernel/irupts.zig29-32](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L29-L32)[src/kernel/interrupts/irq_stubs.asm91-110](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/interrupts/irq_stubs.asm#L91-L110)[src/kernel/irupts.zig92-95](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L92-L95)
 
 ---
 
-### Low-Level Port I/O
+### IDT, PIC, APIC, and Exception Handling
 
-The system abstracts x86 `in` and `out` instructions through a `port_io.zig` utility. This allows the kernel to communicate with hardware registers using standard Zig function calls.
+The core of the interrupt system is defined in `idt.zig`, which manages the 256-entry table required for Long Mode [src/kernel/idt.zig3-14](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/idt.zig#L3-L14)
 
-| Port | Purpose | Code Entity |
-| --- | --- | --- |
-| `0x20` | Master PIC Command | `io.outb(0x20, 0x20)` (EOI) [src/kernel/irupts.zig79](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L79-L79) |
-| `0x40/0x43` | PIT Timer | `init_pit`[src/kernel/irupts.zig118-122](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L118-L122) |
-| `0x60` | PS/2 Data Port | `io.inb(0x60)`[src/kernel/irupts.zig88](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L88-L88) |
-| `0xA0` | Slave PIC Command | `io.outb(0xA0, 0x20)` (EOI) [src/kernel/irupts.zig163](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L163-L163) |
+- **IDT Setup**: The kernel installs handlers for the first 32 CPU exceptions (e.g., Page Faults, General Protection Faults) using `setIDTEntry`[src/kernel/idt.zig99-114](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/idt.zig#L99-L114) It uses kernel code segment selector `0x08` for exceptions [src/kernel/idt.zig100](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/idt.zig#L100-L100) and `0x18` for general gates [src/kernel/idt.zig179](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/idt.zig#L179-L179)
+- **Assembly Stubs**: `irq_stubs.asm` provides the entry points that save the CPU state. For `irq0_stub` and `isr80_stub`, it pushes all 15 general-purpose registers to the stack before calling Zig logic [src/kernel/interrupts/irq_stubs.asm91-107](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/interrupts/irq_stubs.asm#L91-L107)[src/kernel/interrupts/irq_stubs.asm139-155](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/interrupts/irq_stubs.asm#L139-L155)
+- **APIC Integration**: The system supports modern APIC-based interrupt delivery. Handlers check `config.timer.use_apic` to determine whether to send End of Interrupt (EOI) to the Local APIC or the legacy PIC [src/kernel/irupts.zig80-84](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L80-L84)
+- **Exception Handling**: When a fault occurs, the assembly stubs (`exceptionN_asm`) push a dummy error code if necessary and the vector number [src/kernel/interrupts/irq_stubs.asm202-255](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/interrupts/irq_stubs.asm#L202-L255) The system then invokes `exceptionHandlerWrapper` which prints diagnostic info to the VGA buffer [src/kernel/idt.zig128-146](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/idt.zig#L128-L146)
 
-**Sources:**[src/kernel/irupts.zig79-163](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L79-L163)[src/kernel/irupts.zig112-123](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/irupts.zig#L112-L123)
+For details, see [IDT, PIC, APIC, and Exception Handling](/GlenMeehan/CadenzaOS/4.1-idt-pic-apic-and-exception-handling).
+
+---
+
+### IRQ Handlers: Timer, Keyboard, and Mouse
+
+The `irupts.zig` file contains the primary logic for hardware-driven events. These handlers are the "heartbeat" of the OS.
+
+- **Timer (IRQ0)**: Driven by the Programmable Interval Timer (PIT) at a frequency configured via `init_pit`[src/kernel/irupts.zig123-134](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L123-L134) The handler increments a global `ticks` counter [src/kernel/irupts.zig23-31](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L23-L31) updates a VGA uptime display every 100 ticks [src/kernel/irupts.zig36-62](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L36-L62) wakes suspended tasks whose `wake_tick` has passed [src/kernel/irupts.zig66-72](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L66-L72) and triggers preemptive task switching via `scheduler.manager.yield()`[src/kernel/irupts.zig75-77](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L75-L77)
+- **Keyboard (IRQ1)**: Reads scancodes from port `0x60` and passes them to the input subsystem via `keyboard.handleScancode`[src/kernel/irupts.zig92-95](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L92-L95)
+- **Mouse (IRQ12)**: Handles the 3-byte PS/2 mouse protocol, accumulating bytes into `mouse_packet` until a full update is ready for processing and cursor rendering [src/kernel/irupts.zig137-169](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L137-L169)
+
+For details, see [IRQ Handlers: Timer, Keyboard, and Mouse](/GlenMeehan/CadenzaOS/4.2-irq-handlers:-timer-keyboard-and-mouse).
+
+---
+
+### Device Drivers and Port I/O
+
+The Hardware Abstraction Layer provides a unified way to communicate with peripheral hardware using `port_io.zig` primitives.
+
+- **Port I/O**: The kernel uses `io.inb` for byte reads [src/kernel/irupts.zig94](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L94-L94)`io.outb` for byte writes [src/kernel/irupts.zig84](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L84-L84) and `outw` for word-sized operations.
+- **Storage (ATA)**: The ATA driver uses PIO (Programmed I/O) to transfer data between the disk and memory, interacting with command and data registers via port I/O.
+- **Serial Communication**: A UART driver provides serial output (COM1) for debugging and logging, acting as a secondary output for the `console.zig` fan-out layer.
+
+Title: Port I/O Abstraction Map
+
+```
+
+```
+
+Sources: [src/kernel/irupts.zig94](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L94-L94)[src/kernel/irupts.zig138](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L138-L138)[src/kernel/irupts.zig129-133](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L129-L133)[src/kernel/irupts.zig84](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L84-L84)
+
+For details, see [Device Drivers: ATA, Keyboard, Mouse, and Serial](/GlenMeehan/CadenzaOS/4.3-device-drivers:-ata-keyboard-mouse-and-serial).
+
+---
+
+### Memory Abstraction
+
+The HAL provides critical address translation and allocation helpers to bridge physical and virtual memory.
+
+- **Physical Discovery**: The kernel copies bootloader-provided E820 entries into a safe, static `table` in `E820Store.zig`[src/kernel/E820Store.zig25-26](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/E820Store.zig#L25-L26) This table is then used by the frame allocator to identify usable RAM [src/kernel/E820Store.zig55-74](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/E820Store.zig#L55-L74)
+- **Page Allocation**: `bitmap.zig` tracks 4 KiB physical frames using a 32 KiB bitset [src/kernel/bitmap.zig30-32](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/bitmap.zig#L30-L32) It provides `allocFrame` to find the first free page [src/kernel/bitmap.zig154-159](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/bitmap.zig#L154-L159) and `allocContiguous` for multi-page requests [src/kernel/bitmap.zig203-212](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/bitmap.zig#L203-L212)
+- **Address Translation**: The kernel uses `physToVirt` and `virtToPhys` helpers to manage the higher-half mapping (starting at `0xFFFFFF8000000000`).
+
+Sources: [src/kernel/E820Store.zig55-74](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/E820Store.zig#L55-L74)[src/kernel/bitmap.zig154-159](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/bitmap.zig#L154-L159)[src/kernel/bitmap.zig203-212](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/bitmap.zig#L203-L212)[src/kernel/irupts.zig1-187](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/irupts.zig#L1-L187)[src/kernel/idt.zig1-187](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/idt.zig#L1-L187)[src/kernel/interrupts/irq_stubs.asm1-297](https://github.com/GlenMeehan/CadenzaOS/blob/41a58ae9/src/kernel/interrupts/irq_stubs.asm#L1-L297)
