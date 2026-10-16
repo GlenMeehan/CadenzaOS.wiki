@@ -10,7 +10,7 @@ CadenzaOS is a 64-bit bare-metal operating system written from scratch in Zig 0.
 
 The following diagram maps the high-level conceptual subsystems of CadenzaOS to their primary implementations within the codebase.
 
-Loading diagram…
+[Flowchart Diagram]
 
 Sources: [README.md#1-27](https://github.com/GlenMeehan/CadenzaOS/blob/7a80bc26/README.md?plain=1#L1-L27)[src/kernel/config.zig#1-12](https://github.com/GlenMeehan/CadenzaOS/blob/7a80bc26/src/kernel/config.zig#L1-L12)[src/kernel/fs/coda_fs.zig#1-15](https://github.com/GlenMeehan/CadenzaOS/blob/7a80bc26/src/kernel/fs/coda_fs.zig#L1-L15)
 
@@ -42,7 +42,7 @@ Central compile-time constants and global runtime variables are consolidated wit
 
 The architectural relationship between configuration presets, compile-time layout boundaries, and runtime globals is illustrated below.
 
-Loading diagram…
+[Flowchart Diagram]
 
 Sources: [src/kernel/config.zig#30-220](https://github.com/GlenMeehan/CadenzaOS/blob/7a80bc26/src/kernel/config.zig#L30-L220)[src/kernel/fs/coda_fs.zig#49-86](https://github.com/GlenMeehan/CadenzaOS/blob/7a80bc26/src/kernel/fs/coda_fs.zig#L49-L86)
 
