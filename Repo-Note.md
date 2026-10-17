@@ -1,31 +1,33 @@
 ## Purpose
 
-CadenzaOS is a 64-bit operating system built in Zig for bare-metal x86-64, featuring kernel-level behavioral intelligence, adaptive security, and a custom extent-based filesystem. Used for low-level systems research and OS development.
+CadenzaOS is a 64-bit experimental bare-metal operating system built from scratch in Zig for x86-64 hardware, featuring integrated behavioral security and a custom filesystem. It serves as a platform for low-level systems research and custom kernel development.
 
 ## Key Technologies
 
-Zig, x86-64 Assembly (NASM), GNU Binutils, QEMU, VESA VBE, ATA Block Devices
+Zig 0.16.0, x86-64 Assembly (NASM), QEMU, VESA Framebuffer, ATA PIO, APIC, PIC
 
 ## Top-Level Structure
 
-- `src/boot/` - 16-bit real mode bootloader
-- `src/stage2/` - Protected/long mode setup stage
-- `src/kernel/` - Core kernel logic and coordination
-- `src/kernel/fs/` - CodaFS filesystem and ATA driver
-- `src/kernel/interrupts/` - Interrupt stubs and handlers
-- `userland/` - User-space applications and binaries
-- `build.sh` - Build orchestration and disk imaging
-- `linker.ld` - Higher-half kernel memory layout
+- `src/boot/` — Stage 1 bootloader sector
+- `src/stage2/` — Long mode setup loader
+- `src/kernel/kernel.zig` — Main boot orchestration module
+- `src/kernel/shell.zig` — Interactive line-oriented shell
+- `src/kernel/fs/coda_fs.zig` — Extent-based CodaFS filesystem
+- `src/kernel/scheduler.zig` — Preemptive task scheduler
+- `src/kernel/conductor.zig` — Behavioral telemetry manager
+- `src/kernel/config.zig` — Centralized kernel configuration
+- `build.sh` — Packaging and build pipeline
 
 ## Key Concepts
 
-- CodaFS: Extent-based custom filesystem with embedded superblocks.
-- The Conductor: Kernel state machine managing system policy and tempo.
-- The Composer: Markov chain engine for command prediction and ghost text.
-- SystemPolicy: Operational modes (ADMIN, DEV, GAMING) driving security.
-- SpaceManager: Extent allocator for tracking disk block ranges.
-- IoEvent: Telemetry recording I/O cycle latency via `rdtsc`.
-- Unreal Mode: Hybrid 16-bit mode with 4 GiB segment access limits.
-- Higher-Half Kernel: Virtual memory mapping starting at `0xFFFFFF8000000000`.
-- E820: BIOS physical memory map discovery structure.
-- Scratch Page: Physical page at `0x7000` for binary loading and IPC.
+- CodaFs: Custom extent-based filesystem with superblock and RAM disk backing.
+- Conductor: State machine tracking command velocity and system latency.
+- Composer: Markov chain engine for command prediction and habit persistence.
+- SystemPolicy: Operational safety presets (`ADMIN`, `DEV`, `GAMING`).
+- CommandID: Compact `u8` enum representing recognized shell operations.
+- FixedBufferAllocator: Dedicated 64KB per-command scratch buffer for allocations.
+- Scratch Page: Physical memory page (`0x7000`) for inter-process byte communication.
+- Syscall Interface: Software interrupt gateway via `int $0x80`.
+- TaskState: Lifecycle states for tasks (`Ready`, `Running`, `Suspended`, `Dead`).
+- FrameAllocator: Physical memory bitmap allocator managing reserved ranges.
+- APIC: Advanced Programmable Interrupt Controller for timer and hardware IRQs.
