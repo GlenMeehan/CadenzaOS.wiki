@@ -10,11 +10,11 @@
 # Boot
 * [Boot Process](https://github.com/GlenMeehan/CadenzaOS/wiki/Boot-Process)
 * [Stage 1 and Stage 2 Bootloader](https://github.com/GlenMeehan/CadenzaOS/wiki/Stage-1-and-Stage-2-Bootloader)
-* [Kernel Initialization (kmain)](https://github.com/GlenMeehan/CadenzaOS/wiki/Kernel-Initialization-kmain)
+* [Kernel Initialization (kmain)](https://github.com/GlenMeehan/CadenzaOS/wiki/Kernel-Initialization-(kmain))
 
 # Hardware Abstraction
 * [Interrupt and Hardware Abstraction Layer](https://github.com/GlenMeehan/CadenzaOS/wiki/Interrupt-and-Hardware-Abstraction-Layer)
-* [IDT, PIC, and Exception Handling](https://github.com/GlenMeehan/CadenzaOS/wiki/IDT-PIC-and-Exception-Handling)
+* [IDT, PIC, and Exception Handling](https://github.com/GlenMeehan/CadenzaOS/wiki/IDT,-PIC,-and-Exception-Handling)
 * [IRQ Handlers and PIT Timer](https://github.com/GlenMeehan/CadenzaOS/wiki/IRQ-Handlers-and-PIT-Timer)
 
 # Memory Management
@@ -25,12 +25,12 @@
 # Scheduling
 * [Scheduler Core](https://github.com/GlenMeehan/CadenzaOS/wiki/Scheduler-Core)
 * [Task Scheduler and Multitasking](https://github.com/GlenMeehan/CadenzaOS/wiki/Task-Scheduler-and-Multitasking)
-* [Tasks, Sleep, and Scheduler Configuration](https://github.com/GlenMeehan/CadenzaOS/wiki/Tasks-Sleep-and-Scheduler-Configuration)
+* [Tasks, Sleep, and Scheduler Configuration](https://github.com/GlenMeehan/CadenzaOS/wiki/Tasks,-Sleep,-and-Scheduler-Configuration)
 
 # Filesystem
 * [CodaFS Filesystem](https://github.com/GlenMeehan/CadenzaOS/wiki/CodaFS-Filesystem)
-* [CodaFS Core Mount, Path Resolution, and Telemetry I/O](https://github.com/GlenMeehan/CadenzaOS/wiki/CodaFS-Core-Mount-Path-Resolution-and-Telemetry-I-O)
-* [On Disk Structures Superblock, FileMeta, and DirEntry](https://github.com/GlenMeehan/CadenzaOS/wiki/On-Disk-Structures-Superblock-FileMeta-and-DirEntry)
+* [CodaFs Core Mount, Path Resolution, and Telemetry I/O](https://github.com/GlenMeehan/CadenzaOS/wiki/CodaFs-Core-Mount,-Path-Resolution,-and-Telemetry-I-O)
+* [On Disk Structures Superblock, FileMeta, and DirEntry](https://github.com/GlenMeehan/CadenzaOS/wiki/On-Disk-Structures-Superblock,-FileMeta,-and-DirEntry)
 * [Space Manager and Extent Allocation](https://github.com/GlenMeehan/CadenzaOS/wiki/Space-Manager-and-Extent-Allocation)
 * [Block Device Layer ATA Driver and RAM Disk](https://github.com/GlenMeehan/CadenzaOS/wiki/Block-Device-Layer-ATA-Driver-and-RAM-Disk)
 
@@ -45,9 +45,9 @@
 
 # System Interface
 * [Syscall Gateway and System Utilities](https://github.com/GlenMeehan/CadenzaOS/wiki/Syscall-Gateway-and-System-Utilities)
-* [Telemetry, Syscall Gateway, and System Policies](https://github.com/GlenMeehan/CadenzaOS/wiki/Telemetry-Syscall-Gateway-and-System-Policies)
+* [Telemetry, Syscall Gateway, and System Policies](https://github.com/GlenMeehan/CadenzaOS/wiki/Telemetry,-Syscall-Gateway,-and-System-Policies)
 * [System Policies and Entropy Checking](https://github.com/GlenMeehan/CadenzaOS/wiki/System-Policies-and-Entropy-Checking)
 
 # Telemetry & AI
 * [Conductor and Vitals Telemetry](https://github.com/GlenMeehan/CadenzaOS/wiki/Conductor-and-Vitals-Telemetry)
-* [Predictive Input Conductor, Critic, and Ghost Text](https://github.com/GlenMeehan/CadenzaOS/wiki/Predictive-Input-Conductor-Critic-and-Ghost-Text)   
+* [Predictive Input Conductor, Critic, and Ghost Text](https://github.com/GlenMeehan/CadenzaOS/wiki/Predictive-Input-Conductor,-Critic,-and-Ghost-Text)   
