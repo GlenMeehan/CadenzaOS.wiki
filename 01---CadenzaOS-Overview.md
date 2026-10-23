@@ -1,6 +1,6 @@
 # CadenzaOS Overview
 Relevant source files
-- [04 - README.md](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/04 - README.md?plain=1)
+- [[04 - README]]
 - [src/kernel/config.zig](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig)
 
 CadenzaOS is a clean-slate operating system built using the Zig programming language, designed with an emphasis on educational architecture, predictive kernel-level interaction, and a custom extent-based filesystem [04 - README.md1-2](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/04 - README.md?plain=1#L1-L2) It targets the x86_64 architecture and implements a unique "Conductor-Composer" design pattern to manage system state and user interaction.
