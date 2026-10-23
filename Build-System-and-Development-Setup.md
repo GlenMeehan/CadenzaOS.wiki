@@ -1,6 +1,6 @@
 # Build System and Development Setup
 Relevant source files
-- [04 - README.md](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/04 - README.md?plain=1)
+- [README.md](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/README.md?plain=1)
 - [build.sh](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/build.sh)
 - [linker.ld](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/linker.ld)
 
