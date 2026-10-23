@@ -1,5 +1,6 @@
 #!/bin/bash
-cd ~/CadenzaOS.wiki
+
+cd ~/CadenzaOS.wiki || exit 1
 
 declare -A mapping=(
   ["CadenzaOS-Overview"]="01 - CadenzaOS Overview"
@@ -25,7 +26,7 @@ declare -A mapping=(
   ["Space-Manager-and-Extent-Allocation"]="21 - Space Manager and Extent Allocation"
   ["Block-Device-Layer-ATA-Driver-and-RAM-Disk"]="22 - Block Device Layer ATA Driver and RAM Disk"
   ["VGA-Text-Driver-and-UI-Utilities"]="23 - VGA Text Driver and UI Utilities"
-  ["Input-Drivers-Keyboard-and-Mouse"]="24 - Input Drivers Keyboard and Mouse"
+  ["Input-Drivers-Keyboard-and-Mouse"]="24 - Input Drivers and Mouse"
   ["Shell-and-User-Interface"]="25 - Shell and User Interface"
   ["Shell-Command-Processor"]="26 - Shell Command Processor"
   ["Terminal-Line-Editor"]="27 - Terminal Line Editor"
@@ -37,18 +38,12 @@ declare -A mapping=(
 )
 
 for old in "${!mapping[@]}"; do
-  new="${mapping[$old]}"
-  old_escaped=$(printf '%s' "$old" | sed 's/[.[\*^$()+?{|]/\\&/g')
-  new_escaped=$(printf '%s' "$new" | sed 's/[&/\]/\\&/g')
-  find . -name "*.md" -exec sed -i "s/($old_escaped)/($new_escaped)/g" {} +
+    new="${mapping[$old]}"
+
+    find . -name "*.md" -type f -exec \
+        sed -i "s|$old|$new|g" {} +
 done
 
-for old in "${!mapping[@]}"; do
-  new="${mapping[$old]}"
-  git mv "$old.md" "$new.md"
-done
-
-git rm _Sidebar.md options.json 2>/dev/null
 git add -A
-git commit -m "Rename pages with reading order and fix internal links"
+git commit -m "Fix wiki internal links after renaming"
 git push

@@ -1,18 +1,18 @@
 # CadenzaOS Overview
 Relevant source files
-- [README.md](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/README.md?plain=1)
+- [04 - README.md](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/04 - README.md?plain=1)
 - [src/kernel/config.zig](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig)
 
-CadenzaOS is a clean-slate operating system built using the Zig programming language, designed with an emphasis on educational architecture, predictive kernel-level interaction, and a custom extent-based filesystem [README.md1-2](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/README.md?plain=1#L1-L2) It targets the x86_64 architecture and implements a unique "Conductor-Composer" design pattern to manage system state and user interaction.
+CadenzaOS is a clean-slate operating system built using the Zig programming language, designed with an emphasis on educational architecture, predictive kernel-level interaction, and a custom extent-based filesystem [04 - README.md1-2](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/04 - README.md?plain=1#L1-L2) It targets the x86_64 architecture and implements a unique "Conductor-Composer" design pattern to manage system state and user interaction.
 
-The system features a multi-stage bootloader, a cooperative round-robin scheduler, and a human-centric telemetry system that monitors system health and I/O performance in real-time [README.md11-17](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/README.md?plain=1#L11-L17)
+The system features a multi-stage bootloader, a cooperative round-robin scheduler, and a human-centric telemetry system that monitors system health and I/O performance in real-time [04 - README.md11-17](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/04 - README.md?plain=1#L11-L17)
 
 ### System Design Philosophy
 
 CadenzaOS operates under the **Conductor-Composer** pattern, which bridges the gap between low-level hardware performance and high-level user experience:
 
-- **The Conductor (Kernel State Engine):** Monitors system vitals (CPU cycles, disk latency, command velocity) and manages the system state machine (Optimal, Discordant, or Critical) [README.md12-15](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/README.md?plain=1#L12-L15) It enforces system policies and triggers "cooling periods" if input entropy becomes too high [README.md17-18](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/README.md?plain=1#L17-L18)
-- **The Composer (Predictive Shell):** A kernel-level shell that utilizes a Markov Chain heuristic engine to learn user command sequences and provide "Ghost-Text" predictions [README.md31-34](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/README.md?plain=1#L31-L34)
+- **The Conductor (Kernel State Engine):** Monitors system vitals (CPU cycles, disk latency, command velocity) and manages the system state machine (Optimal, Discordant, or Critical) [04 - README.md12-15](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/04 - README.md?plain=1#L12-L15) It enforces system policies and triggers "cooling periods" if input entropy becomes too high [04 - README.md17-18](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/04 - README.md?plain=1#L17-L18)
+- **The Composer (Predictive Shell):** A kernel-level shell that utilizes a Markov Chain heuristic engine to learn user command sequences and provide "Ghost-Text" predictions [04 - README.md31-34](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/04 - README.md?plain=1#L31-L34)
 
 For a deep dive into the state machine and telemetry philosophy, see [Architecture and Design Philosophy](/GlenMeehan/CadenzaOS/1.1-architecture-and-design-philosophy).
 
@@ -28,7 +28,7 @@ The kernel is composed of several tightly integrated subsystems that manage the 
 | **Scheduler** | `Scheduler`, `TaskContext`, `switch_tasks` | Cooperative multitasking and task lifecycle management. |
 | **UI/Shell** | `terminal.zig`, `shell.zig`, `vga.zig` | Predictive input, line editing, and VGA text rendering. |
 
-Sources: [src/kernel/config.zig180-188](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L180-L188)[README.md50-101](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/README.md?plain=1#L50-L101)
+Sources: [src/kernel/config.zig180-188](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L180-L188)[04 - README.md50-101](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/04 - README.md?plain=1#L50-L101)
 
 ### System Entity Mapping
 
@@ -105,4 +105,4 @@ The documentation is organized into the following major areas:
 - **[Shell and User Interface](/GlenMeehan/CadenzaOS/7-shell-and-user-interface):** Documentation for the predictive `Composer` shell, the Markov-chain suggestion engine, and VGA text rendering.
 - **[Telemetry, Syscall Gateway, and System Policies](/GlenMeehan/CadenzaOS/8-telemetry-syscall-gateway-and-system-policies):** How `vitals.zig` and `conductor.zig` enforce system-wide behavior based on performance data and `SystemPolicy` presets.
 
-Sources: [README.md50-101](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/README.md?plain=1#L50-L101)[src/kernel/config.zig1-191](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L1-L191)
+Sources: [04 - README.md50-101](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/04 - README.md?plain=1#L50-L101)[src/kernel/config.zig1-191](https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/config.zig#L1-L191)
