@@ -1,0 +1,71 @@
+site_name: CadenzaOS Documentation
+site_description: Documentation for CadenzaOS kernel, filesystem, and architecture.
+theme:
+  name: material
+  palette:
+    scheme: default
+    primary: indigo
+    accent: blue
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - search.highlight
+    - content.code.copy
+
+# Enable extensions for Mermaid diagrams and code formatting
+markdown_extensions:
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+
+# Exact layout matching your _Sidebar.md
+nav:
+  - Home: index.md
+  - Introduction:
+      - CadenzaOS Overview: CadenzaOS-Overview.md
+      - Architecture and Design Philosophy: Architecture-and-Design-Philosophy.md
+      - Glossary: Glossary.md
+  - Getting Started:
+      - README: README.md
+      - Build System and Development Setup: Build-System-and-Development-Setup.md
+  - Boot:
+      - Boot Process: Boot-Process.md
+      - Stage 1 and Stage 2 Bootloader: Stage-1-and-Stage-2-Bootloader.md
+      - Kernel Initialization: Kernel-Initialization-(kmain).md
+  - Hardware Abstraction:
+      - Interrupt and Hardware Abstraction Layer: Interrupt-and-Hardware-Abstraction-Layer.md
+      - IDT, PIC, and Exception Handling: IDT,-PIC,-and-Exception-Handling.md
+      - IRQ Handlers and PIT Timer: IRQ-Handlers-and-PIT-Timer.md
+  - Memory Management:
+      - Memory Management: Memory-Management.md
+      - Physical Frame Allocator: Physical-Frame-Allocator.md
+      - Virtual Memory and Address Translation: Virtual-Memory-and-Address-Translation.md
+  - Scheduling:
+      - Scheduler Core: Scheduler-Core.md
+      - Task Scheduler and Multitasking: Task-Scheduler-and-Multitasking.md
+      - Tasks, Sleep, and Scheduler Configuration: Tasks,-Sleep,-and-Scheduler-Configuration.md
+  - Filesystem:
+      - CodaFS Filesystem: CodaFS-Filesystem.md
+      - CodaFs Core Mount, Path Resolution, and Telemetry I/O: CodaFs-Core-Mount,-Path-Resolution,-and-Telemetry-I-O.md
+      - On Disk Structures (Superblock, FileMeta, DirEntry): On-Disk-Structures-Superblock,-FileMeta,-and-DirEntry.md
+      - Space Manager and Extent Allocation: Space-Manager-and-Extent-Allocation.md
+      - Block Device Layer (ATA Driver and RAM Disk): Block-Device-Layer-ATA-Driver-and-RAM-Disk.md
+  - I/O and Display:
+      - VGA Text Driver and UI Utilities: VGA-Text-Driver-and-UI-Utilities.md
+      - Input Drivers (Keyboard and Mouse): Input-Drivers-Keyboard-and-Mouse.md
+  - User Interface:
+      - Shell and User Interface: Shell-and-User-Interface.md
+      - Shell Command Processor: Shell-Command-Processor.md
+      - Terminal Line Editor: Terminal-Line-Editor.md
+  - System Interface:
+      - Syscall Gateway and System Utilities: Syscall-Gateway-and-System-Utilities.md
+      - Telemetry, Syscall Gateway, and System Policies: Telemetry,-Syscall-Gateway,-and-System-Policies.md
+      - System Policies and Entropy Checking: System-Policies-and-Entropy-Checking.md
+  - Telemetry & AI:
+      - Conductor and Vitals Telemetry: Conductor-and-Vitals-Telemetry.md
+      - Predictive Input Conductor, Critic, and Ghost Text: Predictive-Input-Conductor,-Critic,-and-Ghost-Text.md
