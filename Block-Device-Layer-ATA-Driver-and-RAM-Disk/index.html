@@ -1,0 +1,2221 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for CadenzaOS kernel, filesystem, and architecture.">
+      
+      
+      
+      
+        <link rel="prev" href="../Space-Manager-and-Extent-Allocation/">
+      
+      
+        <link rel="next" href="../VGA-Text-Driver-and-UI-Utilities/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Block Device Layer (ATA Driver and RAM Disk) - CadenzaOS Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#block-device-layer-ata-driver-and-ram-disk" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="CadenzaOS Documentation" class="md-header__button md-logo" aria-label="CadenzaOS Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            CadenzaOS Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Block Device Layer (ATA Driver and RAM Disk)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="CadenzaOS Documentation" class="md-nav__button md-logo" aria-label="CadenzaOS Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    CadenzaOS Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Introduction
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CadenzaOS-Overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CadenzaOS Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Architecture-and-Design-Philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture and Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../README.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    README
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Build-System-and-Development-Setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build System and Development Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Boot
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Boot
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Boot-Process/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Boot Process
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Stage-1-and-Stage-2-Bootloader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stage 1 and Stage 2 Bootloader
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Kernel-Initialization-%28kmain%29/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernel Initialization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware Abstraction
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hardware Abstraction
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Interrupt-and-Hardware-Abstraction-Layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interrupt and Hardware Abstraction Layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../IDT%2C-PIC%2C-and-Exception-Handling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IDT, PIC, and Exception Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../IRQ-Handlers-and-PIT-Timer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IRQ Handlers and PIT Timer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory Management
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Memory Management
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Memory-Management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Physical-Frame-Allocator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physical Frame Allocator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Virtual-Memory-and-Address-Translation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Virtual Memory and Address Translation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduling
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Scheduling
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Scheduler-Core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduler Core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Task-Scheduler-and-Multitasking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Task Scheduler and Multitasking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Tasks%2C-Sleep%2C-and-Scheduler-Configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks, Sleep, and Scheduler Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filesystem
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Filesystem
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CodaFS-Filesystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CodaFS Filesystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CodaFs-Core-Mount%2C-Path-Resolution%2C-and-Telemetry-I-O/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CodaFs Core Mount, Path Resolution, and Telemetry I/O
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../On-Disk-Structures-Superblock%2C-FileMeta%2C-and-DirEntry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On Disk Structures (Superblock, FileMeta, DirEntry)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Space-Manager-and-Extent-Allocation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Space Manager and Extent Allocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Block Device Layer (ATA Driver and RAM Disk)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Block Device Layer (ATA Driver and RAM Disk)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#block-device-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Block Device Interface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Block Device Interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#interface-definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interface Definition
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-flow-filesystem-to-hardware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data Flow: Filesystem to Hardware
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ata-driver-pio-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ATA Driver (PIO Mode)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ATA Driver (PIO Mode)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#register-map-and-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Register Map and Commands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#implementation-details" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Implementation Details
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ata-block-device-adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ATA Block Device Adapter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ATA Block Device Adapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#responsibilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Responsibilities
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ram-disk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RAM Disk
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RAM Disk">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dual-path-write-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dual-Path Write Strategy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#memory-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memory Layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I/O and Display
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    I/O and Display
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../VGA-Text-Driver-and-UI-Utilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VGA Text Driver and UI Utilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Input-Drivers-Keyboard-and-Mouse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input Drivers (Keyboard and Mouse)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Interface
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Interface
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Shell-and-User-Interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shell and User Interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Shell-Command-Processor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shell Command Processor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Terminal-Line-Editor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminal Line Editor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Interface
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    System Interface
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Syscall-Gateway-and-System-Utilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syscall Gateway and System Utilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Telemetry%2C-Syscall-Gateway%2C-and-System-Policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Telemetry, Syscall Gateway, and System Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../System-Policies-and-Entropy-Checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Policies and Entropy Checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Telemetry & AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Telemetry & AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Conductor-and-Vitals-Telemetry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conductor and Vitals Telemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Predictive-Input-Conductor%2C-Critic%2C-and-Ghost-Text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Predictive Input Conductor, Critic, and Ghost Text
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#block-device-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Block Device Interface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Block Device Interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#interface-definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interface Definition
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-flow-filesystem-to-hardware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data Flow: Filesystem to Hardware
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ata-driver-pio-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ATA Driver (PIO Mode)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ATA Driver (PIO Mode)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#register-map-and-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Register Map and Commands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#implementation-details" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Implementation Details
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ata-block-device-adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ATA Block Device Adapter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ATA Block Device Adapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#responsibilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Responsibilities
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ram-disk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RAM Disk
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RAM Disk">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dual-path-write-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dual-Path Write Strategy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#memory-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memory Layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="block-device-layer-ata-driver-and-ram-disk">Block Device Layer: ATA Driver and RAM Disk</h1>
+<p>Relevant source files
+- <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/drivers/ata.zig">src/kernel/drivers/ata.zig</a>
+- <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ata_block_device.zig">src/kernel/fs/ata_block_device.zig</a>
+- <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/block_device.zig">src/kernel/fs/block_device.zig</a>
+- <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ramdisk.zig">src/kernel/fs/ramdisk.zig</a>
+- <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/inputs/key_event.zig">src/kernel/inputs/key_event.zig</a></p>
+<p>The Block Device Layer provides a hardware-agnostic abstraction for persistent and volatile storage in CadenzaOS. By utilizing a common interface, the CodaFS filesystem can operate interchangeably on physical IDE hard disks or memory-backed RAM disks without modifying its core logic.</p>
+<h2 id="block-device-interface">Block Device Interface</h2>
+<p>The <code>BlockDevice</code> struct serves as the primary interface for all storage backends. It enforces sector-aligned access and provides a stable error set (<code>BlockDeviceError</code>) to the higher-level filesystem layers <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/block_device.zig#L1-L12">src/kernel/fs/block_device.zig1-12</a></p>
+<h3 id="interface-definition">Interface Definition</h3>
+<p>The interface defines three critical components for any backend implementation:</p>
+<ol>
+<li><strong>Metadata</strong>: <code>block_size</code> (typically 512 bytes) and <code>total_blocks</code><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/block_device.zig#L20-L26">src/kernel/fs/block_device.zig20-26</a></li>
+<li><strong>Context</strong>: An opaque <code>ctx</code> pointer allowing backends to maintain state <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/block_device.zig#L30-L30">src/kernel/fs/block_device.zig30</a></li>
+<li><strong>Function Pointers</strong>: <code>readBlocks</code> and <code>writeBlocks</code> which require buffers to be multiples of the block size <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/block_device.zig#L34-L40">src/kernel/fs/block_device.zig34-40</a></li>
+</ol>
+<h3 id="data-flow-filesystem-to-hardware">Data Flow: Filesystem to Hardware</h3>
+<p>The following diagram illustrates how a filesystem request traverses the abstraction layer to reach physical hardware.</p>
+<p><strong>Storage Abstraction Hierarchy</strong></p>
+<p>Sources: <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/block_device.zig#L19-L41">src/kernel/fs/block_device.zig19-41</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ata_block_device.zig#L29-L51">src/kernel/fs/ata_block_device.zig29-51</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ramdisk.zig#L52-L60">src/kernel/fs/ramdisk.zig52-60</a></p>
+<h2 id="ata-driver-pio-mode">ATA Driver (PIO Mode)</h2>
+<p>The <code>ata.zig</code> driver implements support for the primary ATA bus using <strong>Programmed I/O (PIO)</strong>. It operates synchronously, using busy-poll loops instead of interrupts to manage data transfers <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/drivers/ata.zig#L3-L13">src/kernel/drivers/ata.zig3-13</a></p>
+<h3 id="register-map-and-commands">Register Map and Commands</h3>
+<p>The driver communicates with the disk controller via standard x86 I/O ports <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/drivers/ata.zig#L29-L36">src/kernel/drivers/ata.zig29-36</a>:</p>
+<ul>
+<li><strong>0x1F0</strong>: <code>ATA_DATA</code> (16-bit data register)</li>
+<li><strong>0x1F2</strong>: <code>ATA_SECTOR_COUNT</code></li>
+<li><strong>0x1F3</strong>: <code>ATA_LBA_LOW</code></li>
+<li><strong>0x1F4</strong>: <code>ATA_LBA_MID</code></li>
+<li><strong>0x1F5</strong>: <code>ATA_LBA_HIGH</code></li>
+<li><strong>0x1F6</strong>: <code>ATA_DRIVE_SELECT</code> (includes LBA28 bits 24-27)</li>
+<li><strong>0x1F7</strong>: <code>ATA_COMMAND</code> (Write) / <code>ATA_STATUS</code> (Read)</li>
+</ul>
+<p>Supported commands include <code>CMD_READ_PIO</code> (0x20), <code>CMD_WRITE_PIO</code> (0x30), and <code>CMD_FLUSH</code> (0xE7) <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/drivers/ata.zig#L42-L44">src/kernel/drivers/ata.zig42-44</a></p>
+<h3 id="implementation-details">Implementation Details</h3>
+<ul>
+<li><strong>LBA28 Addressing</strong>: The driver supports 28-bit Logical Block Addressing, limiting disk size to approximately 128 GiB <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/drivers/ata.zig#L11-L11">src/kernel/drivers/ata.zig11</a></li>
+<li><strong>Status Polling</strong>: Before every operation, the driver polls the status register for <code>STATUS_BSY</code> (0x80) and <code>STATUS_DRQ</code> (0x08) to ensure the controller is ready for data transfer <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/drivers/ata.zig#L50-L52">src/kernel/drivers/ata.zig50-52</a></li>
+<li><strong>Sector Chunking</strong>: <code>readBlocks</code> processes requests in chunks of up to 128 sectors to prevent register overflow <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/drivers/ata.zig#L108-L112">src/kernel/drivers/ata.zig108-112</a></li>
+<li><strong>Write Persistence</strong>: Every <code>writeBlocks</code> operation is followed by a <code>CMD_FLUSH</code> to ensure the hardware write cache is committed to physical media <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/drivers/ata.zig#L146-L147">src/kernel/drivers/ata.zig146-147</a></li>
+</ul>
+<p>Sources: <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/drivers/ata.zig#L29-L52">src/kernel/drivers/ata.zig29-52</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/drivers/ata.zig#L101-L142">src/kernel/drivers/ata.zig101-142</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/drivers/ata.zig#L147-L185">src/kernel/drivers/ata.zig147-185</a></p>
+<h2 id="ata-block-device-adapter">ATA Block Device Adapter</h2>
+<p>The <code>AtaBlockDevice</code> in <code>ata_block_device.zig</code> acts as a translation layer between the raw <code>ata.zig</code> driver and the generic <code>BlockDevice</code> interface <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ata_block_device.zig#L3-L10">src/kernel/fs/ata_block_device.zig3-10</a></p>
+<h3 id="responsibilities">Responsibilities</h3>
+<ol>
+<li><strong>Partition Mapping</strong>: It stores a <code>partition_start</code> LBA. This allows the filesystem to treat the start of its partition as LBA 0, while the adapter translates this to the absolute disk LBA <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ata_block_device.zig#L30-L32">src/kernel/fs/ata_block_device.zig30-32</a></li>
+<li><strong>Write Padding</strong>: The ATA hardware requires full 512-byte sector writes. If the filesystem issues a write smaller than <code>BLOCK_SIZE</code>, the adapter copies the data into a zeroed <code>temp_buf</code> of 512 bytes before dispatching to the driver <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ata_block_device.zig#L83-L91">src/kernel/fs/ata_block_device.zig83-91</a></li>
+<li><strong>Error Normalization</strong>: It catches any driver-level errors and collapses them into the stable <code>DeviceError.IoError</code> type <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ata_block_device.zig#L67-L68">src/kernel/fs/ata_block_device.zig67-68</a></li>
+</ol>
+<p>Sources: <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ata_block_device.zig#L29-L51">src/kernel/fs/ata_block_device.zig29-51</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ata_block_device.zig#L60-L70">src/kernel/fs/ata_block_device.zig60-70</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ata_block_device.zig#L78-L96">src/kernel/fs/ata_block_device.zig78-96</a></p>
+<h2 id="ram-disk">RAM Disk</h2>
+<p>The <code>ramdisk.zig</code> module provides a high-performance, volatile block device backed by a memory buffer. In CadenzaOS, this is typically used for the CodaFS RAM disk <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ramdisk.zig#L3-L5">src/kernel/fs/ramdisk.zig3-5</a></p>
+<h3 id="dual-path-write-strategy">Dual-Path Write Strategy</h3>
+<p>The RAM Disk implements a write-through mechanism to ensure that changes made to the volatile memory are persisted to the physical ATA disk <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ramdisk.zig#L8-L13">src/kernel/fs/ramdisk.zig8-13</a></p>
+<ol>
+<li><strong>Live Workspace</strong>: Writes first update the <code>buffer</code> slice in RAM <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ramdisk.zig#L92-L92">src/kernel/fs/ramdisk.zig92</a></li>
+<li><strong>Persistence</strong>: The write is then mirrored to the physical ATA disk at the <code>partition_start</code> (defined by <code>conf.SB_LBA</code>) <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ramdisk.zig#L95-L97">src/kernel/fs/ramdisk.zig95-97</a></li>
+</ol>
+<h3 id="memory-layout">Memory Layout</h3>
+<p>The RAM disk is initialized with a pre-allocated byte slice. Reads are performed using <code>mem.memcpy</code> directly from this buffer, providing near-instantaneous access compared to PIO-based disk reads <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ramdisk.zig#L68-L78">src/kernel/fs/ramdisk.zig68-78</a></p>
+<p><strong>RAM Disk Internal Structure</strong></p>
+<p>Sources: <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ramdisk.zig#L31-L60">src/kernel/fs/ramdisk.zig31-60</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ramdisk.zig#L68-L78">src/kernel/fs/ramdisk.zig68-78</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/ramdisk.zig#L83-L98">src/kernel/fs/ramdisk.zig83-98</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

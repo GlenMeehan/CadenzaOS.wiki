@@ -1,0 +1,2375 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for CadenzaOS kernel, filesystem, and architecture.">
+      
+      
+      
+      
+        <link rel="prev" href="../Interrupt-and-Hardware-Abstraction-Layer/">
+      
+      
+        <link rel="next" href="../IRQ-Handlers-and-PIT-Timer/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>IDT, PIC, and Exception Handling - CadenzaOS Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#idt-pic-and-exception-handling" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="CadenzaOS Documentation" class="md-header__button md-logo" aria-label="CadenzaOS Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            CadenzaOS Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              IDT, PIC, and Exception Handling
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="CadenzaOS Documentation" class="md-nav__button md-logo" aria-label="CadenzaOS Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    CadenzaOS Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Introduction
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CadenzaOS-Overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CadenzaOS Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Architecture-and-Design-Philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture and Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../README.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    README
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Build-System-and-Development-Setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build System and Development Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Boot
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Boot
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Boot-Process/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Boot Process
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Stage-1-and-Stage-2-Bootloader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stage 1 and Stage 2 Bootloader
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Kernel-Initialization-%28kmain%29/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kernel Initialization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware Abstraction
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hardware Abstraction
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Interrupt-and-Hardware-Abstraction-Layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interrupt and Hardware Abstraction Layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IDT, PIC, and Exception Handling
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IDT, PIC, and Exception Handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#interrupt-descriptor-table-idt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interrupt Descriptor Table (IDT)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Interrupt Descriptor Table (IDT)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#idt-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IDT Configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#initialization-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Initialization Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#programmable-interrupt-controller-pic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Programmable Interrupt Controller (PIC)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Programmable Interrupt Controller (PIC)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pic-remapping-logic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PIC Remapping Logic
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#irq-masking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IRQ Masking
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exception-handling-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exception Handling Pipeline
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exception Handling Pipeline">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#assembly-stubs-and-normalization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assembly Stubs and Normalization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#zig-exception-handler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Zig Exception Handler
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#interrupt-data-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interrupt Data Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-entity-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code Entity Map
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Code Entity Map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hardware-control-and-remapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hardware Control and Remapping
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#register-and-context-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Register and Context Management
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../IRQ-Handlers-and-PIT-Timer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IRQ Handlers and PIT Timer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory Management
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Memory Management
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Memory-Management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Physical-Frame-Allocator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Physical Frame Allocator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Virtual-Memory-and-Address-Translation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Virtual Memory and Address Translation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduling
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Scheduling
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Scheduler-Core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduler Core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Task-Scheduler-and-Multitasking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Task Scheduler and Multitasking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Tasks%2C-Sleep%2C-and-Scheduler-Configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tasks, Sleep, and Scheduler Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filesystem
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Filesystem
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CodaFS-Filesystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CodaFS Filesystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CodaFs-Core-Mount%2C-Path-Resolution%2C-and-Telemetry-I-O/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CodaFs Core Mount, Path Resolution, and Telemetry I/O
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../On-Disk-Structures-Superblock%2C-FileMeta%2C-and-DirEntry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On Disk Structures (Superblock, FileMeta, DirEntry)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Space-Manager-and-Extent-Allocation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Space Manager and Extent Allocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Block-Device-Layer-ATA-Driver-and-RAM-Disk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Block Device Layer (ATA Driver and RAM Disk)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I/O and Display
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    I/O and Display
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../VGA-Text-Driver-and-UI-Utilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VGA Text Driver and UI Utilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Input-Drivers-Keyboard-and-Mouse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input Drivers (Keyboard and Mouse)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Interface
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Interface
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Shell-and-User-Interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shell and User Interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Shell-Command-Processor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shell Command Processor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Terminal-Line-Editor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminal Line Editor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Interface
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    System Interface
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Syscall-Gateway-and-System-Utilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syscall Gateway and System Utilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Telemetry%2C-Syscall-Gateway%2C-and-System-Policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Telemetry, Syscall Gateway, and System Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../System-Policies-and-Entropy-Checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Policies and Entropy Checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Telemetry & AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Telemetry & AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Conductor-and-Vitals-Telemetry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conductor and Vitals Telemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Predictive-Input-Conductor%2C-Critic%2C-and-Ghost-Text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Predictive Input Conductor, Critic, and Ghost Text
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#interrupt-descriptor-table-idt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interrupt Descriptor Table (IDT)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Interrupt Descriptor Table (IDT)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#idt-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IDT Configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#initialization-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Initialization Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#programmable-interrupt-controller-pic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Programmable Interrupt Controller (PIC)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Programmable Interrupt Controller (PIC)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pic-remapping-logic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PIC Remapping Logic
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#irq-masking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IRQ Masking
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exception-handling-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exception Handling Pipeline
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exception Handling Pipeline">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#assembly-stubs-and-normalization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assembly Stubs and Normalization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#zig-exception-handler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Zig Exception Handler
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#interrupt-data-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interrupt Data Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-entity-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code Entity Map
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Code Entity Map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hardware-control-and-remapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hardware Control and Remapping
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#register-and-context-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Register and Context Management
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="idt-pic-and-exception-handling">IDT, PIC, and Exception Handling</h1>
+<p>Relevant source files
+- <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/arch_utils.s">src/kernel/arch_utils.s</a>
+- <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/convert.zig">src/kernel/convert.zig</a>
+- <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/drivers/mouse.zig">src/kernel/drivers/mouse.zig</a>
+- <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/fs/coda_file.zig">src/kernel/fs/coda_file.zig</a>
+- <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig">src/kernel/idt.zig</a>
+- <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/interrupts/irq_stubs.asm">src/kernel/interrupts/irq_stubs.asm</a>
+- <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/pic.zig">src/kernel/pic.zig</a>
+- <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/scheduler.zig">src/kernel/scheduler.zig</a></p>
+<p>This section documents the low-level interrupt infrastructure of CadenzaOS, covering the initialization of the Interrupt Descriptor Table (IDT), the remapping of the 8259A Programmable Interrupt Controller (PIC), and the unified assembly-to-Zig exception handling pipeline.</p>
+<h2 id="interrupt-descriptor-table-idt">Interrupt Descriptor Table (IDT)</h2>
+<p>The IDT is a 256-entry table that defines how the CPU responds to interrupts and exceptions in x86_64 Long Mode <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L3-L8">src/kernel/idt.zig3-8</a> Each entry is a 16-byte <code>IDTEntry</code> packed struct containing the handler's virtual address (split across <code>offset_low</code>, <code>offset_mid</code>, and <code>offset_high</code>), the code segment selector, and gate flags <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L24-L32">src/kernel/idt.zig24-32</a></p>
+<h3 id="idt-configuration">IDT Configuration</h3>
+<p>The global <code>idt</code> array is 16-byte aligned as required by the CPU <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L40-L40">src/kernel/idt.zig40</a> The <code>IDTR</code> structure holds the limit (size - 1) and the base address of this array <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L34-L37">src/kernel/idt.zig34-37</a></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value in CadenzaOS</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cs_selector</code></td>
+<td><code>0x08</code></td>
+<td>Kernel code segment <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L100-L100">src/kernel/idt.zig100</a></td>
+</tr>
+<tr>
+<td><code>flags</code></td>
+<td><code>0x8E</code></td>
+<td>Present, Ring 0, Interrupt Gate <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L101-L101">src/kernel/idt.zig101</a></td>
+</tr>
+<tr>
+<td><code>vector range</code></td>
+<td>0–31</td>
+<td>Reserved for CPU Exceptions <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L54-L77">src/kernel/idt.zig54-77</a></td>
+</tr>
+<tr>
+<td><code>vector range</code></td>
+<td>32–47</td>
+<td>Remapped Hardware IRQs <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/pic.zig#L23-L26">src/kernel/pic.zig23-26</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="initialization-flow">Initialization Flow</h3>
+<ol>
+<li><strong>Gate Setup</strong>: The <code>init()</code> function populates the first 15 exception gates using <code>setIDTEntry()</code><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L103-L115">src/kernel/idt.zig103-115</a></li>
+<li><strong>Loading</strong>: The <code>load_idt</code> assembly routine is called with the <code>IDTR</code> pointer to execute the <code>lidt</code> instruction <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L121-L121">src/kernel/idt.zig121</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/arch_utils.s#L14-L16">src/kernel/arch_utils.s14-16</a></li>
+<li><strong>IRQ Mapping</strong>: Hardware interrupts are mapped starting at vector 32 using <code>setIrqHandler()</code><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L184-L187">src/kernel/idt.zig184-187</a></li>
+</ol>
+<p><strong>Sources:</strong><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L1-L122">src/kernel/idt.zig1-122</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/arch_utils.s#L1-L17">src/kernel/arch_utils.s1-17</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/pic.zig#L23-L26">src/kernel/pic.zig23-26</a></p>
+<h2 id="programmable-interrupt-controller-pic">Programmable Interrupt Controller (PIC)</h2>
+<p>CadenzaOS uses dual 8259A PICs. By default, the PIC maps hardware IRQs 0–7 to vectors 8–15, which conflicts with CPU exceptions (e.g., Double Fault). The <code>pic.zig</code> module remaps these to the 0x20–0x2F range <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/pic.zig#L8-L9">src/kernel/pic.zig8-9</a></p>
+<h3 id="pic-remapping-logic">PIC Remapping Logic</h3>
+<p>The <code>remap()</code> function communicates with the Master (0x20/0x21) and Slave (0xA0/0xA1) PICs using Initialization Command Words (ICW) <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/pic.zig#L14-L17">src/kernel/pic.zig14-17</a>:</p>
+<ul>
+<li><strong>ICW1</strong>: Starts initialization mode <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/pic.zig#L31-L33">src/kernel/pic.zig31-33</a></li>
+<li><strong>ICW2</strong>: Sets the vector offsets (e.g., 0x20 for Master, 0x28 for Slave) <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/pic.zig#L35-L37">src/kernel/pic.zig35-37</a></li>
+<li><strong>ICW3</strong>: Configures the cascade (Slave connected to Master's IRQ2) <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/pic.zig#L39-L41">src/kernel/pic.zig39-41</a></li>
+<li><strong>ICW4</strong>: Sets 8086/88 mode <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/pic.zig#L43-L45">src/kernel/pic.zig43-45</a></li>
+</ul>
+<h3 id="irq-masking">IRQ Masking</h3>
+<p>Interrupts are enabled individually via <code>unmaskIrq(irq)</code>. This performs a bitwise AND on the PIC data port to clear the mask bit for the specific IRQ line, allowing the signal to reach the CPU <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/pic.zig#L55-L65">src/kernel/pic.zig55-65</a></p>
+<p><strong>Sources:</strong><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/pic.zig#L1-L66">src/kernel/pic.zig1-66</a></p>
+<h2 id="exception-handling-pipeline">Exception Handling Pipeline</h2>
+<p>Exceptions follow a path from hardware-triggered stubs to a unified Zig-level handler that provides diagnostic information.</p>
+<h3 id="assembly-stubs-and-normalization">Assembly Stubs and Normalization</h3>
+<p>Because some x86 exceptions push an error code onto the stack while others do not, <code>irq_stubs.asm</code> provides normalization stubs.</p>
+<ul>
+<li><strong>No Error Code</strong>: Stubs like <code>exception0_asm</code> (Divide by Zero) push a dummy <code>0</code> and then the exception number <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/interrupts/irq_stubs.asm#L157-L160">src/kernel/interrupts/irq_stubs.asm157-160</a></li>
+<li><strong>With Error Code</strong>: Stubs like <code>exception13_asm</code> (General Protection Fault) only push the exception number, as the CPU has already pushed the error code <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/interrupts/irq_stubs.asm#L202-L205">src/kernel/interrupts/irq_stubs.asm202-205</a></li>
+</ul>
+<p>All stubs then jump to <code>exception_common</code>, which saves general-purpose registers (RAX, RCX, RDX, RSI, RDI, R8-R11) and ensures 16-byte stack alignment before calling the Zig wrapper <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/interrupts/irq_stubs.asm#L216-L235">src/kernel/interrupts/irq_stubs.asm216-235</a></p>
+<h3 id="zig-exception-handler">Zig Exception Handler</h3>
+<p>The <code>exceptionHandlerWrapper</code> receives a pointer to the stack frame <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L168-L168">src/kernel/idt.zig168</a> It extracts the exception number and error code to call <code>exceptionHandler</code>, which:</p>
+<ol>
+<li>Clears the screen to a "Red Screen of Death" (blue background, red foreground) <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L129-L129">src/kernel/idt.zig129</a></li>
+<li>Prints the exception name from the <code>exception_names</code> table <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L136-L138">src/kernel/idt.zig136-138</a></li>
+<li>Displays the hexadecimal error code using <code>conv.toHex</code><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L140-L141">src/kernel/idt.zig140-141</a></li>
+<li>Enters an infinite <code>cli; hlt</code> loop to halt the system <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L143-L145">src/kernel/idt.zig143-145</a></li>
+</ol>
+<h3 id="interrupt-data-flow">Interrupt Data Flow</h3>
+<p>The following diagram illustrates the flow from a CPU Exception to the high-level Zig handler.</p>
+<pre class="mermaid"><code>flowchart TD
+    subgraph Zig_Space_idt_zig_ ["Zig_Space_(idt.zig)"]
+        G["exceptionHandlerWrapper()"]
+        H["exceptionHandler()"]
+        I["vga.clearScreen(15, 4)"]
+        J["asm_cli_hlt"]
+    end
+    subgraph Assembly_Space_irq_stubs_asm_ ["Assembly_Space_(irq_stubs.asm)"]
+        C["exception14_asm"]
+        D["exception_common"]
+        E["push_registers"]
+        F["call_exceptionHandlerWrapper"]
+    end
+    subgraph Hardware_Space
+        A["CPU_Exception_(e.g._Page_Fault)"]
+        B["IDT_Gate_(Vector_14)"]
+    end
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D
+    D --&gt; E
+    E --&gt; F
+    F --&gt; G
+    G --&gt; H
+    H --&gt; I
+    I --&gt; J</code></pre>
+<p><strong>Sources:</strong><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/interrupts/irq_stubs.asm#L157-L252">src/kernel/interrupts/irq_stubs.asm157-252</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L128-L172">src/kernel/idt.zig128-172</a></p>
+<h2 id="code-entity-map">Code Entity Map</h2>
+<p>The relationship between system components and the code entities that implement them is detailed below.</p>
+<h3 id="hardware-control-and-remapping">Hardware Control and Remapping</h3>
+<p>This diagram bridges the physical PIC hardware and IDT configuration to the Zig initialization logic.</p>
+<pre class="mermaid"><code>flowchart LR
+    subgraph arch_utils_s ["arch_utils.s"]
+        A1["load_idt(ptr)"]
+    end
+    subgraph idt_zig ["idt.zig"]
+        I1["init()"]
+        I2["setIDTEntry()"]
+        I3["setIrqHandler()"]
+        I4["IDTEntry_(packed_struct)"]
+    end
+    subgraph pic_zig ["pic.zig"]
+        P1["remap(master_offset, slave_offset)"]
+        P2["unmaskIrq(irq)"]
+    end
+    I1 --&gt; I2
+    I1 --&gt; A1
+    I3 --&gt; I2
+    P1 -.-&gt; I3</code></pre>
+<p><strong>Sources:</strong><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/pic.zig#L1-L66">src/kernel/pic.zig1-66</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L1-L187">src/kernel/idt.zig1-187</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/arch_utils.s#L11-L16">src/kernel/arch_utils.s11-16</a></p>
+<h3 id="register-and-context-management">Register and Context Management</h3>
+<p>Key structures and macros used to preserve system state during transitions and task switches.</p>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>File</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PUSH_REGS</code></td>
+<td><code>irq_stubs.asm</code></td>
+<td>Macro saving R15-R8, RDI, RSI, RBX, RDX, RCX, RAX, RBP <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/interrupts/irq_stubs.asm#L46-L62">src/kernel/interrupts/irq_stubs.asm46-62</a></td>
+</tr>
+<tr>
+<td><code>switch_tasks</code></td>
+<td><code>arch_utils.s</code></td>
+<td>Saves current registers to <code>old_stack</code> and loads <code>new_stack</code> for cooperative multitasking <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/arch_utils.s#L21-L61">src/kernel/arch_utils.s21-61</a></td>
+</tr>
+<tr>
+<td><code>InterruptContext</code></td>
+<td><code>scheduler.zig</code></td>
+<td>Packed struct matching the hardware interrupt frame + manual register push <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/scheduler.zig#L25-L38">src/kernel/scheduler.zig25-38</a></td>
+</tr>
+<tr>
+<td><code>exception_names</code></td>
+<td><code>idt.zig</code></td>
+<td>String table for human-readable fault reporting <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L54-L77">src/kernel/idt.zig54-77</a></td>
+</tr>
+<tr>
+<td><code>IDTR</code></td>
+<td><code>idt.zig</code></td>
+<td>Packed struct containing IDT limit and base address <a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L34-L37">src/kernel/idt.zig34-37</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sources:</strong><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/interrupts/irq_stubs.asm#L46-L62">src/kernel/interrupts/irq_stubs.asm46-62</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/arch_utils.s#L21-L61">src/kernel/arch_utils.s21-61</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/scheduler.zig#L25-L38">src/kernel/scheduler.zig25-38</a><a href="https://github.com/GlenMeehan/CadenzaOS/blob/cd3cb354/src/kernel/idt.zig#L34-L77">src/kernel/idt.zig34-77</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
