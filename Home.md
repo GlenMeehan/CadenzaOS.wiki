@@ -1,6 +1,6 @@
 cd /home/glen/CadenzaOS.wiki
 
-<img src="/images/splash.png" alt="CadenzaOS" width="100%">
+![CadenzaOS](/images/splash.png)
 
 
 # Create Home.md with links to your main pages
