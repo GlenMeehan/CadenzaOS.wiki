@@ -9,7 +9,7 @@ CadenzaOS is a 64-bit bare-metal operating system written from scratch in Zig 0.
 
 Diagram: High-Level Kernel Architecture
 
-[Flowchart Diagram]
+![diagram](mermaids/1-overview-diagram-1.png)
 
 Sources: [README.md37-69](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/README.md?plain=1#L37-L69)[docs/LAYOUT.md14-65](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/docs/LAYOUT.md?plain=1#L14-L65)[src/kernel/kernel.zig1-51](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/kernel.zig#L1-L51)
 
@@ -19,7 +19,7 @@ The repository is structured around a clear separation between low-level boot ha
 
 Diagram: Storage Layout and Disk Mapping Entities
 
-[Flowchart Diagram]
+![diagram](mermaids/1-overview-diagram-2.png)
 
 Sources: [docs/LAYOUT.md12-65](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/docs/LAYOUT.md?plain=1#L12-L65)[README.md42-51](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/README.md?plain=1#L42-L51)
 
@@ -30,3 +30,14 @@ Sources: [docs/LAYOUT.md12-65](https://github.com/GlenMeehan/CadenzaOS/blob/8f18
 - [Project Governance and Contributing](/GlenMeehan/CadenzaOS/1.3-project-governance-and-contributing) — Contribution workflow, development principles, project roadmap, licensing details, issue templates, and `docs/` folder contents. For details, see [Project Governance and Contributing](/GlenMeehan/CadenzaOS/1.3-project-governance-and-contributing).
 
 Sources: [README.md1-101](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/README.md?plain=1#L1-L101)[docs/LAYOUT.md1-134](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/docs/LAYOUT.md?plain=1#L1-L134)[src/kernel/kernel.zig1-192](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/kernel.zig#L1-L192)
+
+
+
+
+
+
+
+
+
+
+

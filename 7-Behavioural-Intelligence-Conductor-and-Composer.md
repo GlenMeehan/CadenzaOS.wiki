@@ -82,3 +82,20 @@ Sources: [src/kernel/conductor.zig51-72](https://github.com/GlenMeehan/CadenzaOS
 For comprehensive documentation on policy modes, security validation functions in `src/kernel/security.zig`, and their downstream effects on the shell command pipeline, see [System Policies and Security](/GlenMeehan/CadenzaOS/7.3-system-policies-and-security).
 
 Sources: [src/kernel/conductor.zig51-72](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/conductor.zig#L51-L72)[README.md26](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/README.md?plain=1#L26-L26)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

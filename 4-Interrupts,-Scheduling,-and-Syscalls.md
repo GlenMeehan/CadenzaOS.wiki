@@ -24,7 +24,7 @@ Hardware interrupts and CPU exceptions are routed through the Interrupt Descript
 
 Title: Hardware Event Routing to Kernel Handlers
 
-[Flowchart Diagram]
+![diagram](mermaids/4-interrupts,-scheduling,-and-syscalls-diagram-1.png)
 
 Sources: `src/kernel/irupts.zig:44-127`, `src/kernel/irupts.zig:109-137`, `src/kernel/irupts.zig:180-200`, `src/kernel/scheduler.zig:64-88`, `src/kernel/interrupts/irq_stubs.asm:105-159`
 
@@ -65,3 +65,14 @@ To visually verify multitasking, timing, and preemption correctness, CadenzaOS i
 Sources: `src/kernel/irupts.zig:20-20`
 
 For details, see [Demonstration Tasks](/GlenMeehan/CadenzaOS/4.4-demonstration-tasks).
+
+
+
+
+
+
+
+
+
+
+

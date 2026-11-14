@@ -25,7 +25,7 @@ Sources: [src/kernel/memory.zig1-21](https://github.com/GlenMeehan/CadenzaOS/blo
 
 CadenzaOS organizes memory around a higher-half direct map. The kernel code and data structures are mapped into virtual addresses starting at `0xFFFFFF8000000000` (`KERNEL_OFFSET`), allowing straightforward translation between physical and virtual addresses [src/kernel/memory.zig20-35](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/memory.zig#L20-L35).
 
-[Flowchart Diagram]
+![diagram](mermaids/3-memory-management-diagram-1.png)
 
 Sources: [src/kernel/memory.zig1-35](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/memory.zig#L1-L35)[src/kernel/frame_allocator.zig32-136](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/frame_allocator.zig#L32-L136)
 
@@ -55,10 +55,21 @@ Sources: [src/kernel/bitmap.zig1-107](https://github.com/GlenMeehan/CadenzaOS/bl
 
 Virtual memory in CadenzaOS is managed via x86_64 4-level paging (`PML4 -> PDPT -> PD -> PT -> Page`) [src/kernel/memory.zig129-136](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/memory.zig#L129-L136). The core memory module (`memory.zig`) provides address translation helpers (`physToVirt`, `virtToPhys`) and the dynamic page mapping function `mapPage`, which allocates missing intermediate table structures on demand using the bitmap frame allocator [src/kernel/memory.zig27-160](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/memory.zig#L27-L160).
 
-[Flowchart Diagram]
+![diagram](mermaids/3-memory-management-diagram-2.png)
 
 Sources: [src/kernel/memory.zig95-202](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/memory.zig#L95-L202)
 
 For detailed discussions on `mapPage`, page allocators, and kernel fault panic handling, refer to [Paging and Page Allocation](/GlenMeehan/CadenzaOS/3.3-paging-and-page-allocation).
 
 Sources: [src/kernel/memory.zig95-202](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/memory.zig#L95-L202)[src/kernel/page_allocator.zig1-50](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/page_allocator.zig#L1-L50)
+
+
+
+
+
+
+
+
+
+
+

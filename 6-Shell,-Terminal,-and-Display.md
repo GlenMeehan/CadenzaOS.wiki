@@ -59,7 +59,7 @@ The user-facing layer coordinates input capture, terminal editing, shell command
 
 ### User-Facing Subsystem Data Flow
 
-[Flowchart Diagram]
+![diagram](mermaids/6-shell,-terminal,-and-display-diagram-1.png)
 
 Sources: [`src/kernel/shell.zig`](../../src/kernel/shell.zig), [`src/kernel/terminal.zig`](../../src/kernel/terminal.zig)
 
@@ -67,6 +67,17 @@ Sources: [`src/kernel/shell.zig`](../../src/kernel/shell.zig), [`src/kernel/term
 
 The following diagram bridges natural language subsystem concepts to their concrete code entities within the CadenzaOS codebase:
 
-[Flowchart Diagram]
+![diagram](mermaids/6-shell,-terminal,-and-display-diagram-2.png)
 
 Sources: [`src/kernel/shell.zig`](../../src/kernel/shell.zig), [`src/kernel/terminal.zig`](../../src/kernel/terminal.zig)
+
+
+
+
+
+
+
+
+
+
+

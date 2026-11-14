@@ -33,7 +33,7 @@ Kernel operating policy presets that govern how aggressively the Conductor and s
 
 Diagram: Behavioural Subsystems to Code Entities Mapping
 
-[Flowchart Diagram]
+![diagram](mermaids/10-glossary-diagram-1.png)
 
 *Figure 1: Bridging Natural Language descriptions of behavioural subsystems to their underlying code structures.*
 
@@ -78,7 +78,7 @@ Fixed Logical Block Address offsets defined in the kernel configuration to parti
 
 Diagram: Filesystem Concepts to Code Entities Mapping
 
-[Flowchart Diagram]
+![diagram](mermaids/10-glossary-diagram-2.png)
 
 *Figure 2: Bridging filesystem storage concepts to concrete file and struct symbols.*
 
@@ -113,3 +113,14 @@ Predictive auto-completion text rendered directly inline at the terminal cursor 
 - **Source Files:**`src/kernel/terminal.zig`, `src/kernel/composer.zig`
 
 Sources: `src/kernel/config.zig:97-123`, `src/kernel/tss.zig`, `src/kernel/idt.zig`, `src/kernel/syscall.zig`, `src/kernel/terminal.zig`, `src/kernel/composer.zig`, `README.md:41-53`
+
+
+
+
+
+
+
+
+
+
+

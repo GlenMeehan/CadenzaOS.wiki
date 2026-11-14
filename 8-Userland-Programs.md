@@ -21,7 +21,7 @@ CadenzaOS includes sample userland applications—specifically `hello`, `prog1`,
 
 Programs define an entry point `_start` matching a C-style calling convention that receives argument counts (`argc`) in register `rdi` and argument vectors (`argv`) in register `rsi`[userland/hello/hello.zig103-115](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/userland/hello/hello.zig#L103-L115)[userland/prog1/prog1.zig103-130](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/userland/prog1/prog1.zig#L103-L130).
 
-[Flowchart Diagram]
+![diagram](mermaids/8-userland-programs-diagram-1.png)
 
 Sources: [userland/hello/hello.zig36-115](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/userland/hello/hello.zig#L36-L115)[userland/prog1/prog1.zig36-130](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/userland/prog1/prog1.zig#L36-L130)
 
@@ -35,8 +35,19 @@ Userland programs require strict adherence to layout and header conventions so t
 
 The custom linker script (`linker.ld`) enforces this layout by placing the `.header` section first, followed by `.text`, `.rodata`, and `.data` sections up to `_image_end`, while discarding unnecessary debugging frames `[userland/hello/linker.ld:7-27]`. Once compiled, these binaries are bundled for storage staging and integrated into the filesystem image.
 
-[Flowchart Diagram]
+![diagram](mermaids/8-userland-programs-diagram-2.png)
 
 Sources: [userland/hello/linker.ld1-32](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/userland/hello/linker.ld#L1-L32)[userland/hello/hello.zig84-95](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/userland/hello/hello.zig#L84-L95)
 
 For details on linker scripts, header validation assertions, and packaging utilities, see [Userland Linking and Packaging](/GlenMeehan/CadenzaOS/8.2-userland-linking-and-packaging).
+
+
+
+
+
+
+
+
+
+
+

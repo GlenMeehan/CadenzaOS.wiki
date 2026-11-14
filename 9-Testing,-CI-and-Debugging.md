@@ -15,7 +15,7 @@ For deep technical details, see the child pages:
 
 Title: CI and Smoke Pipeline Architecture
 
-[Flowchart Diagram]
+![diagram](mermaids/9-testing,-ci-and-debugging-diagram-1.png)
 
 Sources: [.github/workflows/smoke.yml1-32](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/.github/workflows/smoke.yml#L1-L32)[tests/smoke.sh1-206](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/tests/smoke.sh#L1-L206)
 
@@ -44,10 +44,21 @@ When runtime faults, memory errors, or unrecoverable assertions occur, CadenzaOS
 
 Title: Exception Dispatch and Diagnostic Flow
 
-[Flowchart Diagram]
+![diagram](mermaids/9-testing,-ci-and-debugging-diagram-2.png)
 
 Sources: [src/kernel/tests.zig21-84](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/tests.zig#L21-L84)[tests/smoke.sh58-61](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/tests/smoke.sh#L58-L61)
 
 Diagnostic tooling includes serial-based logging, memory map verification (`e820_test`), and emulator support configurations. For full documentation on panic routines, stack tracing, and debugging environments, see [Panic Handling and Debug Tooling](/GlenMeehan/CadenzaOS/9.2-panic-handling-and-debug-tooling).
 
 Sources: [src/kernel/tests.zig21-84](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/tests.zig#L21-L84)[tests/smoke.sh58-61](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/tests/smoke.sh#L58-L61)[DEPENDENCIES.md26-32](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/DEPENDENCIES.md?plain=1#L26-L32)
+
+
+
+
+
+
+
+
+
+
+

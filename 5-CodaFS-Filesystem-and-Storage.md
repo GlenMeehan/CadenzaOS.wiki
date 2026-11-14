@@ -14,7 +14,7 @@ As a parent page, this document outlines the macro architecture of the storage s
 
 Title: CodaFS Storage Stack Architecture
 
-[Flowchart Diagram]
+![diagram](mermaids/5-codafs-filesystem-and-storage-diagram-1.png)
 
 Sources: `src/kernel/fs/coda_fs.zig:1-30`, `src/kernel/fs/coda_sm.zig:1-20`, `src/kernel/drivers/ata.zig:1-18`, `src/kernel/fs/ata_block_device.zig:1-15`
 
@@ -40,7 +40,7 @@ Disk space allocation is managed by `SpaceManager` (`coda_sm.zig`), which mainta
 
 Title: Block Device Hierarchy
 
-[Flowchart Diagram]
+![diagram](mermaids/5-codafs-filesystem-and-storage-diagram-2.png)
 
 Sources: `src/kernel/fs/coda_fs.zig:78-83`, `src/kernel/fs/coda_sm.zig:37-61`, `src/kernel/fs/block_device.zig:1-25`, `src/kernel/fs/ata_block_device.zig:31-61`, `src/kernel/fs/ramdisk.zig:5-18`, `src/kernel/drivers/ata.zig:69-84`, `src/kernel/fs/coda_fs.zig:138-142`, `src/kernel/fs/coda_fs.zig:173-178`
 
@@ -59,3 +59,14 @@ Build-time tools (`tools/pack.sh`) bundle compiled binaries into storable disk i
 For technical breakdowns of header validation rules, linker script integration, and process image loading, see the child page [Binary Format and Program Loading](/GlenMeehan/CadenzaOS/5.3-binary-format-and-program-loading).
 
 Sources: `src/kernel/fs/coda_fs.zig:1-30`
+
+
+
+
+
+
+
+
+
+
+

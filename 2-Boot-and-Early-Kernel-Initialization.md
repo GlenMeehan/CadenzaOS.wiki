@@ -19,7 +19,7 @@ The boot sequence transforms the CPU state from 16-bit real mode into a fully pa
 
 Title: Boot Path Code Entity Mapping
 
-[Flowchart Diagram]
+![diagram](mermaids/2-boot-and-early-kernel-initialization-diagram-1.png)
 
 Sources: [src/boot/boot.asm1-110](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/boot/boot.asm#L1-L110)[src/kernel/kernel.zig1-14](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/kernel.zig#L1-L14)
 
@@ -49,7 +49,7 @@ Once long mode is established, the CPU jumps to `kernel_entry`, which sets up es
 
 Title: Kernel Memory and Stack Topology
 
-[Flowchart Diagram]
+![diagram](mermaids/2-boot-and-early-kernel-initialization-diagram-2.png)
 
 Sources: [src/kernel/kernel.zig52-116](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/kernel.zig#L52-L116)
 
@@ -66,3 +66,14 @@ CadenzaOS incorporates early-boot visual presentation routines handled by `splas
 For details on asset packaging and rendering mechanics, see [Splash Screen and Branding](/GlenMeehan/CadenzaOS/2.3-splash-screen-and-branding).
 
 Sources: [src/kernel/kernel.zig49](https://github.com/GlenMeehan/CadenzaOS/blob/8f182160/src/kernel/kernel.zig#L49-L49)
+
+
+
+
+
+
+
+
+
+
+
